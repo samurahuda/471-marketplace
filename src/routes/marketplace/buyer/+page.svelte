@@ -2,17 +2,17 @@
   import type { PageData } from './$types';
   import { Button } from '$lib/components/ui/button';
   import * as Card from '$lib/components/ui/card';
-  import { Input } from '$lib/components/ui/input'; // New import
-  import { Label } from '$lib/components/ui/label'; // New import
+  import { Input } from '$lib/components/ui/input';
+  import { Label } from '$lib/components/ui/label';
+  import { page } from '$app/stores';
 
   export let data: PageData;
 
   $: ({ products, error } = data);
 
-  // Get current search params for pre-filling the form
-  import { page } from '$app/stores'; // New import
   let searchTerm = $page.url.searchParams.get('search') || '';
   let maxPrice = $page.url.searchParams.get('maxPrice') || '';
+
 </script>
 
 <div class="space-y-4">

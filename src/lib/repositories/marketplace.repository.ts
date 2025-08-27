@@ -173,4 +173,22 @@ export class MarketplaceRepository {
     }
   }
 
+  /* ---------- HISTORY ---------- */
+
+  async getPurchaseHistoryByBuyer(buyerId: string): Promise<any[]> {
+    const { data, error } = await this.supabase
+      .from('purchase_history')
+      .select(`
+        *,
+        product:product_listings (*)
+      `)
+      .eq('buyer_id', buyerId)
+      .order('purchase_date', { ascending: false });
+
+    if (error) {
+      throw new Error(`Failed to fetch purchase history for buyer ${buyerId}: ${error.message}`);
+    }
+
+    return data || [];
+  }
 }

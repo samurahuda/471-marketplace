@@ -1,17 +1,26 @@
-import { MarketplaceService } from '$lib/services';
+import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
+import { MarketplaceService } from '$lib/services';
 
-export const load: PageServerLoad = async ({ url, locals: { supabase } }) => {
-  const marketplaceService = (supabase: any) => new MarketplaceService(supabase);
+export const load: PageServerLoad = async ({ locals: { getSession, supabase }, url }) => {
+	const session = await getSession();
 
-  const searchTerm = url.searchParams.get('search') || undefined;
-  const maxPriceParam = url.searchParams.get('maxPrice');
-  const maxPrice = maxPriceParam ? Number(maxPriceParam) : undefined;
+	if (!session) {
+		throw redirect(303, '/auth/login');
+	}
 
-  try {
-    const products = await marketplaceService(supabase).getAvailableProducts(searchTerm, maxPrice);
-    return { products };
-  } catch (error: any) {
-    return { products: [], error: error.message };
-  }
+	const marketplaceService = new MarketplaceService(supabase);
+
+	const search = url.searchParams.get('search') || undefined;
+	const maxPrice = Number(url.searchParams.get('maxPrice')) || undefined;
+
+	const [products, purchaseHistory] = await Promise.all([
+		marketplaceService.getAvailableProducts(search, maxPrice),
+		marketplaceService.getPurchaseHistory(session.user.id)
+	]);
+
+	return {
+		products,
+		purchaseHistory
+	};
 };

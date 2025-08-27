@@ -143,4 +143,8 @@ export class MarketplaceService {
     return this.marketplaceRepository.deleteJob(id);
   }
 
+  // --- History Methods ---
+  async getPurchaseHistory(userId: string) {
+    return this.marketplaceRepository.getPurchaseHistoryByBuyer(userId);
   }
+}
